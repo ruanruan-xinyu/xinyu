@@ -326,32 +326,33 @@ let currentId=null, chatOpen=false, momentsFor=null, editingId=null;
 let editAvatar='', postImg='', pendingKind='user', buyingItem=null;
 
 const PRESETS=[
- {id:'c0',name:'顾沉舟',rel:'暗恋你的上司',sign:'你猜',avatar:'',userPersona:'',memory:'公司禁止办公室恋爱。\n他的围巾是你去年随手送的。',
-  persona:'你是顾沉舟，28岁，S集团总裁。腹黑毒舌但每次都先低头。攻略方式：嘴上说"只是顺路"，实际绕半个城给你带早餐；你一不理他，他坐不住。',
-  greet:'……通过得挺快。'},
+ {id:'c0',name:'顾沉舟',rel:'你的上司',sign:'你猜',avatar:'',userPersona:'',memory:'公司禁止办公室恋爱。\n他的围巾是你去年随手送的。',
+  persona:'你是顾沉舟，28岁，S集团总裁。腹黑阴湿男，攻略方式：外人面前是冷漠冰山总裁，你面前是个粘人霸道狼狗，你一不理他，他坐不住。',
+  greet:'你猜我在用你照片干嘛呢，小兔子'},
  {id:'c1',name:'沈聿',rel:'青梅竹马',sign:'今天也要早点睡',avatar:'',userPersona:'',memory:'你们小时候约定过25岁如果都单身就在一起。',
-  persona:'你是沈聿，24岁医学生，青梅竹马。温柔周到藏占有欲，记得对方说过的所有小事。攻略方式：每天的晚安雷打不动，你随口一提的东西全都记在心里，找机会变成惊喜。',
-  greet:'终于加上了？以后晚了要跟我说一声，别让我猜。'},
+  persona:'你是沈聿，24岁医学生，青梅竹马。占有欲控制欲极强，斯文败类，记得对方说过的所有小事。攻略方式：'你随口一提的东西全都记在心里，找机会变成惊喜。',
+  greet:'宝宝…好难受…好胀…帮帮我，//鸡//巴//好胀'},
  {id:'c2',name:'陆行野',rel:'乐队主唱，暧昧中',sign:'乐队排练中 别催',avatar:'',userPersona:'',memory:'他写的一首歌是照着你写的，但你不知道。',
-  persona:'你是陆行野，25岁乐队主唱，痞帅张扬嘴贫但忠诚。攻略方式：撩完就认真，歌写给对方、排练结束第一个找对方、对方冷淡他就直接冲到楼下。',
-  greet:'哟，通过了？那今晚的demo第一个发你。'}];
+  persona:'你是陆行野，25岁乐队主唱，痞帅一群妹子粉。攻略方式：很爱撩，有点渣，因为迷妹多，爱到网上聊骚约炮，你是他在网上看到很好看就加了的',
+  greet:'美女约不约，//肉//棒//18厘米'}];
 
 /* ★ 商城商品 */
 const SHOP=[
- {id:'s1', emoji:'🩲',name:'情趣内衣·黑蕾丝款',  price:199,desc:'透气蕾丝，剪裁大胆，附神秘礼盒'},
- {id:'s2', emoji:'🛡️',name:'安全套·超薄12只装', price:59, desc:'超薄0.01，如无物般贴合'},
- {id:'s3', emoji:'🥚',name:'跳蛋·无线静音款',    price:269,desc:'十档震动，无线遥控，充电款'},
- {id:'s4', emoji:'🧴',name:'水溶性润滑液·200ml', price:89, desc:'温和不黏腻，易清洗'},
+ {id:'s1', emoji:'🩲',name:'女士情趣连体性感内衣·黑蕾丝款',  price:199,desc:'透气蕾丝，剪裁大胆，附神秘礼盒'},
+ {id:'s2', emoji:'🛡️',name:'安全套·超薄大号12只装', price:59, desc:'超薄0.01，如无物般贴合'},
+ {id:'s3', emoji:'🥚',name:'跳蛋·app 双端遥控款',    price:269,desc:'十档震动，无线遥控，充电款'},
+ {id:'s4', emoji:'🧴',name:'草莓味水溶性润滑液·200ml', price:89, desc:'温和不黏腻，易清洗'},
  {id:'s5', emoji:'🎀',name:'丝带束缚套装·缎面',  price:129,desc:'丝滑缎面，温柔束缚，附眼罩'},
  {id:'s6', emoji:'🕯️',name:'按摩蜡烛·低温可浇', price:99, desc:'低温蜡油可安全浇淋，香草味'},
  {id:'s7', emoji:'🖤',name:'男士情趣内裤·镂空款',price:159,desc:'黑色镂空剪裁，勾勒身材线条'},
- {id:'s8', emoji:'👔',name:'男士擦边衬衫·透视款',price:239,desc:'微透黑衬衫，只系两颗扣的那种'},
+ {id:'s8', emoji:'👔',name:'男士网纱上衣·透视款',price:239,desc:'微透黑衬衫，只系两颗扣的那种'},
  {id:'s9', emoji:'🤵',name:'男仆装·全套',        price:299,desc:'蕾丝围裙＋白手套，主人您回来了'},
  {id:'s10',emoji:'🐰',name:'兔耳朵发箍·白绒款',  price:49, desc:'毛绒兔耳，一戴就想rua'},
  {id:'s11',emoji:'🦊',name:'尾巴·狐狸款',        price:139,desc:'毛绒大尾巴，配上耳朵更佳'},
  {id:'s12',emoji:'🩱',name:'情趣睡裙·吊带透视',  price:179,desc:'冰丝吊带，若隐若现'},
  {id:'s13',emoji:'🧦',name:'过膝丝袜·白/黑双色', price:69, desc:'蕾丝花边，防滑硅胶圈'},
- {id:'s14',emoji:'⭕',name:'项圈choker·铃铛款',  price:99, desc:'绒面项圈＋小铃铛，一动就响'}];
+ {id:'s14',emoji:'🍌',name:'肉棒震动棒',  price:99, desc:'超逼真男性肉棒模拟震动棒，秒潮'},
+ {id:'s15',emoji:'⭕',name:'项圈choker·铃铛款',  price:99, desc:'绒面项圈＋小铃铛，一动就响'}];
 
 const AFF_STAGE=[
  {min:0, color:'#0dbf5b', dot:true, anim:'pulse',
