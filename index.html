@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>微信乙女版</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#111;height:100vh;overflow:hidden}
+#app{max-width:520px;height:100%;margin:0 auto;background:#f5f5f5;display:flex;flex-direction:column;position:relative}
+.page{display:none;flex:1;flex-direction:column;min-height:0}
+.page.show{display:flex}
+.topbar{background:#ededed;border-bottom:1px solid #d9d9d9;padding:10px 16px;font-size:17px;font-weight:600;color:#111;position:relative;flex-shrink:0;display:flex;align-items:center;gap:10px}
+.topbar .back{font-size:22px;color:#111;background:none;border:none;cursor:pointer;padding:0 6px}
+.topbar .rt{position:absolute;right:12px;font-size:20px;background:none;border:none;cursor:pointer;color:#111;font-weight:400}
+.wxavatar{width:46px;height:46px;border-radius:6px;flex-shrink:0;background:#e0e0e0;display:flex;align-items:center;justify-content:center;font-weight:700;color:#07c160;overflow:hidden}
+.wxavatar img{width:100%;height:100%;object-fit:cover}
+.tabbar{display:flex;background:#f7f7f7;border-top:1px solid #d9d9d9;flex-shrink:0}
+.tab{flex:1;text-align:center;padding:6px 0 4px;cursor:pointer;color:#999;font-size:11px}
+.tab .ico{font-size:24px;line-height:1.1}
+.tab.active{color:#07c160}
+.list{flex:1;overflow-y:auto;background:#fff}
+.cell{display:flex;align-items:center;padding:12px 14px;gap:12px;border-bottom:.5px solid #eee;cursor:pointer;position:relative}
+.cell:active{background:#ececec}
+.mid{flex:1;min-width:0}
+.nm{font-size:16px;color:#111}
+.pv{font-size:13px;color:#b2b2b2;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rt2{color:#576b95;font-size:13px;flex-shrink:0}
+.badge{position:absolute;right:14px;top:50%;transform:translateY(-50%);background:#fa5151;color:#fff;font-size:11px;min-width:18px;height:18px;line-height:18px;border-radius:9px;text-align:center;padding:0 4px}
+#chatBg{flex:1;overflow-y:auto;padding:12px 12px 20px;display:flex;flex-direction:column;gap:14px}
+.brow{display:flex;gap:8px;align-items:flex-start}
+.brow.me{flex-direction:row-reverse}
+.brow .wxavatar{width:40px;height:40px;border-radius:5px}
+.bwrap{max-width:75%}
+.bname{font-size:11px;color:#999;margin-bottom:2px}
+.bubble{padding:9px 12px;border-radius:6px;font-size:15.5px;line-height:1.65;white-space:pre-wrap;word-break:break-word;color:#111;display:inline-block}
+.brow.ai .bubble{background:#fff}
+.brow.me .bubble{background:#95ec69}
+.brow.sys{text-align:center;color:#b2b2b2;font-size:12px;max-width:none}
+.bubble img{max-width:180px;border-radius:4px;display:block}
+.typing::after{content:"▌";animation:bl 1s infinite;color:#07c160}
+@keyframes bl{50%{opacity:0}}
+#chatStatus{font-size:12px;font-weight:400;display:flex;align-items:center;gap:5px;flex-shrink:0}
+.dot{width:8px;height:8px;border-radius:50%;background:#0dbf5b;display:inline-block;animation:breath 2s ease-in-out infinite}
+@keyframes breath{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.4);opacity:.55}}
+.animo{display:inline-block;font-size:16px;transform-origin:center bottom}
+.animo.bounce{animation:bounce 1s ease-in-out infinite}
+@keyframes bounce{0%,100%{transform:translateY(0)}40%{transform:translateY(-5px) rotate(-8deg)}70%{transform:translateY(-2px) rotate(6deg)}}
+.animo.beat{animation:beat 1s ease-in-out infinite}
+@keyframes beat{0%,100%{transform:scale(1)}25%{transform:scale(1.35)}40%{transform:scale(1)}55%{transform:scale(1.2)}}
+.animo.shy{animation:shy 1.6s ease-in-out infinite}
+@keyframes shy{0%,100%{transform:translateX(0) rotate(0)}25%{transform:translateX(-2px) rotate(-8deg)}75%{transform:translateX(2px) rotate(8deg)}}
+.animo.fire{animation:fire .8s ease-in-out infinite}
+@keyframes fire{0%,100%{transform:scale(1) translateY(0);filter:brightness(1)}30%{transform:scale(1.25) translateY(-3px) rotate(-5deg);filter:brightness(1.4)}60%{transform:scale(.95) translateY(1px) rotate(5deg)}}
+.animo.pulse{animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.2) rotate(3deg)}}
+.pktCard{display:flex;align-items:center;gap:10px;color:#fff;border-radius:8px;padding:12px 14px;min-width:190px;cursor:default}
+.pktCard.red{background:#e5664d}
+.pktCard.org{background:#ee9f58}
+.pktIcon{width:34px;height:34px;border-radius:6px;background:rgba(255,255,255,.95);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.pktCard .l1{font-size:15px;font-weight:600}
+.pktCard .l2{font-size:12px;opacity:.9;margin-top:3px}
+.pktCard .amt{font-size:20px;font-weight:700}
+.pktCard .amt small{font-size:12px;font-weight:400}
+.pktStatus{font-size:11px;color:#b2b2b2;margin-top:5px}
+.pktBtns{margin-top:5px;display:flex;gap:6px}
+.pktBtns button{border:1px solid #d0d0d0;border-radius:4px;padding:2px 10px;font-size:12px;cursor:pointer;background:#fff;color:#666}
+.pktBtns button.ok{color:#e5664d;border-color:#e5664d}
+#inputBar{display:flex;gap:8px;padding:8px;background:#f7f7f7;border-top:1px solid #d9d9d9;flex-shrink:0;align-items:flex-end}
+#inputBar textarea{flex:1;border:none;border-radius:6px;padding:9px 12px;font-size:15px;height:40px;resize:none;font-family:inherit;outline:none}
+.plusBtn{width:38px;height:38px;border:1px solid #ccc;border-radius:6px;background:#fff;font-size:24px;color:#666;cursor:pointer;line-height:34px;text-align:center}
+#plusPanel{display:none;background:#f0efec;padding:16px 10px;border-top:1px solid #d9d9d9;flex-shrink:0}
+#plusPanel.show{display:flex;gap:16px;justify-content:space-around;flex-wrap:wrap}
+.plusItem{text-align:center;font-size:12px;color:#666;cursor:pointer}
+.plusItem .pi{width:54px;height:54px;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;margin-bottom:5px}
+.moments{flex:1;overflow-y:auto;background:#fff;padding-bottom:20px}
+.mhead{height:190px;position:relative;margin-bottom:46px;background:#333 center/cover no-repeat;cursor:pointer}
+.mhead .changelabel{position:absolute;left:12px;bottom:10px;color:rgba(255,255,255,.85);font-size:12px;background:rgba(0,0,0,.35);border-radius:10px;padding:3px 10px}
+.mhead .own{position:absolute;right:14px;bottom:-36px;display:flex;align-items:center;gap:10px;color:#fff;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.mhead .own .wxavatar{width:56px;height:56px;border-radius:8px}
+.mitem{display:flex;gap:10px;padding:14px 14px 4px;border-bottom:8px solid #f5f5f5}
+.mitem .wxavatar{width:42px;height:42px}
+.mbody{flex:1;min-width:0}
+.mn{font-size:14px;color:#576b95;font-weight:600}
+.mtxt{font-size:15px;color:#111;margin:4px 0;line-height:1.6;white-space:pre-wrap}
+.mtime{font-size:12px;color:#b2b2b2;margin-top:6px}
+.mops{display:flex;gap:14px;margin-top:6px;font-size:13px;color:#576b95}
+.mops span{cursor:pointer}
+.likes{background:#f7f7f7;border-radius:4px;padding:6px 10px;margin-top:8px;font-size:13px;color:#576b95}
+.cmt{color:#333;padding:3px 0;font-size:13px}
+.cmt b{color:#576b95;font-weight:600}
+.cmtInput{display:flex;gap:6px;padding:10px 0}
+.cmtInput input{flex:1;border:1px solid #ddd;border-radius:4px;padding:6px 10px;font-size:13px;outline:none}
+.profile{background:#fff;padding:18px 14px;display:flex;align-items:center;gap:16px;border-bottom:8px solid #f5f5f5}
+.profile .wxavatar{width:64px;height:64px;border-radius:10px;cursor:pointer}
+.profile h2{font-size:20px;color:#111}
+.profile p{font-size:13px;color:#999;margin-top:4px}
+.group{background:#fff;border-bottom:8px solid #f5f5f5}
+.group .cell:last-child{border-bottom:none}
+.lb{font-size:15px;color:#111;width:120px;flex-shrink:0}
+.val{flex:1;font-size:14px;color:#999;text-align:right;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:50;align-items:center;justify-content:center;padding:14px}
+.overlay.show{display:flex}
+.panel{background:#fff;border-radius:14px;padding:20px;width:min(480px,96vw);max-height:88vh;overflow-y:auto}
+.panel h3{font-size:16px;margin-bottom:12px;color:#111}
+.panel label{display:block;font-size:13px;color:#888;margin:10px 0 4px}
+.panel input,.panel textarea{width:100%;border:1px solid #ddd;border-radius:6px;padding:8px 10px;font-size:14px;font-family:inherit;outline:none}
+.panel textarea{height:80px;resize:vertical;line-height:1.6}
+.prow{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}
+.btn{background:#07c160;color:#fff;border:none;border-radius:8px;padding:8px 16px;cursor:pointer;font-size:14px}
+.btn.gray{background:#eee;color:#666}
+.btn.red{background:#f5f5f5;color:#e64340}
+#demoBar{background:#fff7e0;color:#a97b00;font-size:12px;text-align:center;padding:5px;border-bottom:1px solid #f0e3b0;flex-shrink:0}
+.reltag{font-size:11px;color:#07c160;border:1px solid #07c160;border-radius:4px;padding:1px 6px;margin-left:8px;font-weight:400}
+.shopItem{display:flex;align-items:center;gap:12px;padding:10px 6px;border-bottom:.5px solid #eee}
+.shopItem .se{font-size:30px}
+.shopItem .sn{font-size:15px;color:#111;font-weight:600}
+.shopItem .sd{font-size:12px;color:#999;margin-top:2px}
+.shopItem .sp{font-size:14px;color:#e5664d;font-weight:700;margin-top:3px}
+.walletCard{background:#07c160;color:#fff;border-radius:14px;padding:24px 20px;text-align:center;margin-bottom:14px}
+.walletCard .wl{font-size:13px;opacity:.9}
+.walletCard .wv{font-size:34px;font-weight:700;margin-top:6px}
+.orderRow{display:flex;align-items:center;gap:12px;padding:10px 6px;border-bottom:.5px solid #eee}
+.orderRow .oe{font-size:28px}
+.orderRow .on{font-size:14px;color:#111;font-weight:600}
+.orderRow .oc{font-size:12px;color:#999;margin-top:2px}
+.orderRow .os{font-size:12px;margin-top:3px}
+#apiTest{font-size:13px;margin-top:10px;min-height:18px}
+#apiTest.ok{color:#07c160;font-weight:700}
+#apiTest.err{color:#e64340}
+.toast{position:absolute;left:50%;bottom:90px;transform:translateX(-50%);background:rgba(0,0,0,.75);color:#fff;font-size:13px;padding:8px 16px;border-radius:20px;z-index:99;pointer-events:none;opacity:0;transition:opacity .3s}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div id="app">
+
+<div class="page show" id="pg-weixin">
+  <div class="topbar">微信</div>
+  <div id="demoBar" style="display:none">🎬 演示模式（未填API）：红包随机、TA台词预置</div>
+  <div class="list" id="chatList"></div>
+</div>
+
+<div class="page" id="pg-contacts">
+  <div class="topbar">通讯录<span class="rt" onclick="addNewChar()">＋</span></div>
+  <div class="list" id="contactList"></div>
+</div>
+
+<div class="page" id="pg-discover">
+  <div class="topbar">发现<span class="rt" onclick="openPostMoment()">📷</span></div>
+  <div class="moments" id="momentFeed"></div>
+</div>
+
+<div class="page" id="pg-me">
+  <div class="topbar">我</div>
+  <div style="flex:1;overflow-y:auto">
+    <div class="profile">
+      <div class="wxavatar" id="meAvatar" onclick="$('meAvatarFile').click()"></div>
+      <div><h2 id="meName">未设置</h2><p id="meSign"></p></div>
+    </div>
+    <input type="file" id="meAvatarFile" accept="image/*" style="display:none">
+    <div class="group">
+      <div class="cell" onclick="openWallet()"><div class="lb" style="width:auto;flex-shrink:0">🟢 服务</div><div class="val">钱包 / 零钱 ›</div></div>
+      <div class="cell" onclick="editMe()"><div class="lb">修改我的资料</div><div class="val">名字 / 签名 / 人设 ›</div></div>
+      <div class="cell" onclick="editApi()"><div class="lb">DeepSeek API</div><div class="val" id="apiState"></div></div>
+    </div>
+    <div class="group">
+      <div class="cell" onclick="pickBgColor()"><div class="lb">聊天背景颜色</div><div class="val" id="bgColorVal"></div></div>
+      <div class="cell" onclick="$('bgFile').click()"><div class="lb">聊天背景图片</div><div class="val">上传 ›</div></div>
+      <div class="cell" onclick="resetBg()"><div class="lb">恢复默认背景</div><div class="val">›</div></div>
+    </div>
+    <input type="file" id="bgFile" accept="image/*" style="display:none">
+    <p style="text-align:center;color:#ccc;font-size:12px;padding:20px">数据仅保存在本机浏览器</p>
+  </div>
+</div>
+
+<div class="page" id="pg-chat">
+  <div class="topbar"><button class="back" onclick="showPage('weixin')">‹</button>
+    <span id="chatAvatar" onclick="openMoments(currentId)" style="cursor:pointer" title="点击查看TA的朋友圈"></span>
+    <span id="chatTitle" style="flex:1"></span>
+    <span id="chatStatus"></span>
+    <span onclick="openChar(currentId)" style="cursor:pointer;font-size:16px" title="编辑TA的资料/头像/人设">✏️</span></div>
+  <div id="chatBg"></div>
+  <div id="plusPanel">
+    <div class="plusItem" onclick="askTransfer()"><div class="pi">💰</div>转账</div>
+    <div class="plusItem" onclick="askPacket('user')"><div class="pi">🧧</div>红包</div>
+    <div class="plusItem" onclick="askAiMoney('xfer')"><div class="pi">😈</div>要转账</div>
+    <div class="plusItem" onclick="askAiMoney('red')"><div class="pi">🎁</div>要红包</div>
+    <div class="plusItem" onclick="$('chatImgFile').click()"><div class="pi">🖼️</div>照片</div>
+    <div class="plusItem" onclick="openShop()"><div class="pi">🛍️</div>商城</div>
+    <div class="plusItem" onclick="openOrders()"><div class="pi">📦</div>订单</div>
+  </div>
+  <div id="inputBar">
+    <textarea id="input" placeholder="发消息…"></textarea>
+    <div class="plusBtn" onclick="togglePlus()">＋</div>
+    <button class="btn" onclick="send()" style="padding:9px 16px">发送</button>
+  </div>
+  <input type="file" id="chatImgFile" accept="image/*" style="display:none">
+</div>
+
+<div class="page" id="pg-moments">
+  <div class="topbar"><button class="back" onclick="backFromMoments()">‹</button><span id="momTitle" style="flex:1"></span>
+    <span class="rt" onclick="openChar(momentsFor)" style="right:44px" title="编辑TA的资料">✏️</span>
+    <span class="rt" onclick="genMoment()" id="genBtn">📷</span></div>
+  <div class="moments" id="momList"></div>
+</div>
+
+<div class="overlay" id="ov-wallet"><div class="panel" style="width:min(360px,92vw)">
+  <h3>🟢 服务 · 零钱</h3>
+  <div class="walletCard"><div class="wl">零钱余额（元）</div><div class="wv" id="walletBig">¥0</div></div>
+  <p style="font-size:12px;color:#999;text-align:center">购买商品自己付钱时会从这里扣除<br>收到红包/转账会自动存入</p>
+  <div class="prow"><span style="flex:1"></span>
+    <button class="btn gray" onclick="$('ov-wallet').classList.remove('show')">关闭</button></div>
+</div></div>
+
+<div class="overlay" id="ov-orders"><div class="panel">
+  <h3>📦 我的订单</h3>
+  <div id="ordersList"></div>
+  <div class="prow"><span style="flex:1"></span>
+    <button class="btn gray" onclick="$('ov-orders').classList.remove('show')">关闭</button></div>
+</div></div>
+
+<div class="overlay" id="ov-char"><div class="panel">
+  <h3 id="charPanelTitle">角色资料</h3>
+  <div style="display:flex;align-items:center;gap:12px">
+    <div class="wxavatar" id="charAvatarBox" style="width:56px;height:56px;border-radius:8px;cursor:pointer" onclick="$('charAvatarFile').click()"></div>
+    <div style="font-size:12px;color:#999">点击上传/更换角色头像</div>
+    <input type="file" id="charAvatarFile" accept="image/*" style="display:none">
+  </div>
+  <label>昵称</label><input id="cName">
+  <label>和你的关系（如：恋人 / 青梅竹马 / 上司）</label><input id="cRel" placeholder="恋人">
+  <label>个性签名</label><input id="cSign">
+  <label>角色人设（性格/身份/说话方式，以及TA怎么攻略你）</label><textarea id="cPersona"></textarea>
+  <label>🧠 长期记忆（AI永远记得的事，一行一条）</label><textarea id="cMemory"></textarea>
+  <label>我在TA面前的人设（每角色可不同）</label><textarea id="cUserPersona" style="height:60px"></textarea>
+  <label>打招呼</label><textarea id="cGreet" style="height:60px"></textarea>
+  <div class="prow">
+    <button class="btn red" id="delBtn" onclick="delChar()">删除好友</button><span style="flex:1"></span>
+    <button class="btn gray" onclick="$('ov-char').classList.remove('show')">取消</button>
+    <button class="btn" onclick="saveChar()">保存</button>
+  </div>
+</div></div>
+
+<div class="overlay" id="ov-me"><div class="panel">
+  <h3>我的资料</h3>
+  <label>微信昵称</label><input id="uName">
+  <label>个性签名</label><input id="uSign">
+  <label>总人设</label><textarea id="uPersona" style="height:60px"></textarea>
+  <div class="prow"><span style="flex:1"></span>
+    <button class="btn gray" onclick="$('ov-me').classList.remove('show')">取消</button>
+    <button class="btn" onclick="saveMe()">保存</button></div>
+</div></div>
+
+<div class="overlay" id="ov-api"><div class="panel">
+  <h3>DeepSeek API 设置</h3>
+  <label>API Key（platform.deepseek.com → API keys）</label>
+  <input id="apiKey" type="password" placeholder="sk-…">
+  <label>API 地址</label><input id="apiUrl" value="https://api.deepseek.com/chat/completions">
+  <label>模型（默认 deepseek-v4-flash，按你平台的模型名填）</label><input id="model" value="deepseek-v4-flash">
+  <div class="prow" style="justify-content:flex-start">
+    <button class="btn gray" onclick="testApi()">🔌 测试连接</button>
+  </div>
+  <div id="apiTest"></div>
+  <div class="prow"><span style="flex:1"></span>
+    <button class="btn gray" onclick="$('ov-api').classList.remove('show')">取消</button>
+    <button class="btn" onclick="saveApi()">保存</button></div>
+</div></div>
+
+<div class="overlay" id="ov-amount"><div class="panel" style="width:min(340px,92vw)">
+  <h3 id="amTitle">金额</h3>
+  <label>金额（元）</label><input id="amNum" type="number" min="0.01" step="0.01" placeholder="88.88">
+  <label id="amNoteLb">留言（可空）</label><input id="amNote" placeholder="恭喜发财，大吉大利">
+  <div class="prow"><span style="flex:1"></span>
+    <button class="btn gray" onclick="$('ov-amount').classList.remove('show')">取消</button>
+    <button class="btn" onclick="confirmAmount()">发出</button></div>
+</div></div>
+
+<div class="overlay" id="ov-post"><div class="panel">
+  <h3>发表朋友圈</h3>
+  <textarea id="postText" placeholder="这一刻的想法…" style="height:120px"></textarea>
+  <div style="display:flex;align-items:center;gap:12px;margin-top:10px">
+    <div class="wxavatar" id="postImgBox" style="width:56px;height:56px;border-radius:8px;cursor:pointer;font-size:24px;color:#bbb" onclick="$('postImgFile').click()">＋</div>
+    <span style="font-size:12px;color:#999">点＋可配图（可无图）</span>
+    <input type="file" id="postImgFile" accept="image/*" style="display:none">
+  </div>
+  <div class="prow"><span style="flex:1"></span>
+    <button class="btn gray" onclick="$('ov-post').classList.remove('show')">取消</button>
+    <button class="btn" onclick="postMyMoment()">发表</button></div>
+</div></div>
+
+<div class="overlay" id="ov-shop"><div class="panel">
+  <h3>🛍️ 心动小铺</h3>
+  <div class="walletCard" style="padding:14px 20px"><div class="wl">零钱余额（元）</div><div class="wv" style="font-size:22px" id="shopWallet">¥0</div></div>
+  <div style="font-size:12px;color:#999;margin-bottom:8px" id="shopFor"></div>
+  <div id="shopList"></div>
+  <div class="prow"><span style="flex:1"></span>
+    <button class="btn gray" onclick="$('ov-shop').classList.remove('show')">关闭</button></div>
+</div></div>
+
+<div class="overlay" id="ov-pay"><div class="panel" style="width:min(340px,92vw)">
+  <h3 id="payTitle">付款方式</h3>
+  <div style="display:flex;gap:12px;justify-content:center;margin-top:14px">
+    <button class="btn" onclick="paySelf()">💳 我自己付</button>
+    <button class="btn gray" onclick="payChar()">🥺 让TA代付</button>
+  </div>
+  <div class="prow"><span style="flex:1"></span>
+    <button class="btn gray" onclick="$('ov-pay').classList.remove('show')">取消</button></div>
+</div></div>
+
+<div class="tabbar">
+  <div class="tab active" onclick="showPage('weixin',this)"><div class="ico">💬</div>微信</div>
+  <div class="tab" onclick="showPage('contacts',this)"><div class="ico">👥</div>通讯录</div>
+  <div class="tab" onclick="showPage('discover',this)"><div class="ico">🌐</div>发现</div>
+  <div class="tab" onclick="showPage('me',this)"><div class="ico">👤</div>我</div>
+</div>
+</div>
+
+<script>
+const LS='wxOtomeV16', $=id=>document.getElementById(id);
+let DB={api:{key:'',url:'https://api.deepseek.com/chat/completions',model:'deepseek-v4-flash'},
+ user:{name:'我',avatar:'',sign:'',persona:''},
+ settings:{bgColor:'#f5f5f5',bgImg:''},
+ chars:[],chats:{},moments:{},covers:{},unread:{},myMoments:[],
+ balance:990000000};
+let currentId=null, chatOpen=false, momentsFor=null, editingId=null;
+let editAvatar='', postImg='', pendingKind='user', buyingItem=null;
+
+const PRESETS=[
+ {id:'c0',name:'顾沉舟',rel:'暗恋你的上司',sign:'你猜',avatar:'',userPersona:'',memory:'公司禁止办公室恋爱。\n他的围巾是你去年随手送的。',
+  persona:'你是顾沉舟，28岁，S集团总裁。腹黑毒舌但每次都先低头。攻略方式：嘴上说"只是顺路"，实际绕半个城给你带早餐；你一不理他，他坐不住。',
+  greet:'……通过得挺快。'},
+ {id:'c1',name:'沈聿',rel:'青梅竹马',sign:'今天也要早点睡',avatar:'',userPersona:'',memory:'你们小时候约定过25岁如果都单身就在一起。',
+  persona:'你是沈聿，24岁医学生，青梅竹马。温柔周到藏占有欲，记得对方说过的所有小事。攻略方式：每天的晚安雷打不动，你随口一提的东西全都记在心里，找机会变成惊喜。',
+  greet:'终于加上了？以后晚了要跟我说一声，别让我猜。'},
+ {id:'c2',name:'陆行野',rel:'乐队主唱，暧昧中',sign:'乐队排练中 别催',avatar:'',userPersona:'',memory:'他写的一首歌是照着你写的，但你不知道。',
+  persona:'你是陆行野，25岁乐队主唱，痞帅张扬嘴贫但忠诚。攻略方式：撩完就认真，歌写给对方、排练结束第一个找对方、对方冷淡他就直接冲到楼下。',
+  greet:'哟，通过了？那今晚的demo第一个发你。'}];
+
+/* ★ 商城商品 */
+const SHOP=[
+ {id:'s1', emoji:'🩲',name:'情趣内衣·黑蕾丝款',  price:199,desc:'透气蕾丝，剪裁大胆，附神秘礼盒'},
+ {id:'s2', emoji:'🛡️',name:'安全套·超薄12只装', price:59, desc:'超薄0.01，如无物般贴合'},
+ {id:'s3', emoji:'🥚',name:'跳蛋·无线静音款',    price:269,desc:'十档震动，无线遥控，充电款'},
+ {id:'s4', emoji:'🧴',name:'水溶性润滑液·200ml', price:89, desc:'温和不黏腻，易清洗'},
+ {id:'s5', emoji:'🎀',name:'丝带束缚套装·缎面',  price:129,desc:'丝滑缎面，温柔束缚，附眼罩'},
+ {id:'s6', emoji:'🕯️',name:'按摩蜡烛·低温可浇', price:99, desc:'低温蜡油可安全浇淋，香草味'},
+ {id:'s7', emoji:'🖤',name:'男士情趣内裤·镂空款',price:159,desc:'黑色镂空剪裁，勾勒身材线条'},
+ {id:'s8', emoji:'👔',name:'男士擦边衬衫·透视款',price:239,desc:'微透黑衬衫，只系两颗扣的那种'},
+ {id:'s9', emoji:'🤵',name:'男仆装·全套',        price:299,desc:'蕾丝围裙＋白手套，主人您回来了'},
+ {id:'s10',emoji:'🐰',name:'兔耳朵发箍·白绒款',  price:49, desc:'毛绒兔耳，一戴就想rua'},
+ {id:'s11',emoji:'🦊',name:'尾巴·狐狸款',        price:139,desc:'毛绒大尾巴，配上耳朵更佳'},
+ {id:'s12',emoji:'🩱',name:'情趣睡裙·吊带透视',  price:179,desc:'冰丝吊带，若隐若现'},
+ {id:'s13',emoji:'🧦',name:'过膝丝袜·白/黑双色', price:69, desc:'蕾丝花边，防滑硅胶圈'},
+ {id:'s14',emoji:'⭕',name:'项圈choker·铃铛款',  price:99, desc:'绒面项圈＋小铃铛，一动就响'}];
+
+const AFF_STAGE=[
+ {min:0, color:'#0dbf5b', dot:true, anim:'pulse',
+  words:['在线'], emos:['🟢']},
+ {min:2, color:'#0dbf5b', anim:'bounce',
+  words:['开心','愉快','心情不错','偷笑'], emos:['😊','😄','😏','😌']},
+ {min:6, color:'#ff8ab3', anim:'beat',
+  words:['心动','怦然心动','小鹿乱撞'], emos:['💗','💖','💕']},
+ {min:12,color:'#ff7a9e', anim:'shy',
+  words:['害羞','脸红','想念你','脸红心跳'], emos:['😳','🥺','❣️','🫣']},
+ {min:20,color:'#ff2d55', anim:'fire',
+  words:['欲火焚烧','燥热','心跳加速','魂不守舍','燥热难耐'], emos:['🔥','🥵','💥','💗‍🔥']}
+];
+function msgCount(cid){
+  return (DB.chats[cid]||[]).filter(m=>m.type!=='sys'&&!m.mirror&&m.role==='user').length;
+}
+function statusFor(cid){
+  const n=msgCount(cid);
+  let stage=AFF_STAGE[0];
+  for(const s of AFF_STAGE){if(n>=s.min)stage=s}
+  const pick=a=>a[Math.floor(Math.random()*a.length)];
+  return {text:pick(stage.words),emo:pick(stage.emos),anim:stage.anim,color:stage.color,dot:!!stage.dot};
+}
+function renderStatus(cid){
+  const st=statusFor(cid);
+  $('chatStatus').innerHTML=(st.dot?'<span class="dot"></span>':'')
+    +`<span class="animo ${st.anim}">${st.emo}</span>`
+    +`<span style="color:${st.color}">${esc(st.text)}</span>`;
+}
+
+/* ★ 零钱 */
+function fmtMoney(v){return v.toLocaleString('zh-CN',{maximumFractionDigits:2})}
+function renderWallet(){
+  if($('walletBig'))$('walletBig').textContent='¥'+fmtMoney(DB.balance);
+  if($('shopWallet'))$('shopWallet').textContent='¥'+fmtMoney(DB.balance);
+}
+function moneyIn(n,why){
+  DB.balance+=n;save();renderWallet();
+  toast('💰 '+why+' +¥'+fmtMoney(n));
+}
+function moneyOut(n,why){
+  DB.balance-=n;save();renderWallet();
+  toast('💳 '+why+' -¥'+fmtMoney(n));
+}
+
+function load(){
+  try{
+    const d=JSON.parse(localStorage.getItem(LS)||'{}');
+    DB.api=Object.assign(DB.api,d.api||{});
+    DB.user=Object.assign(DB.user,d.user||{});
+    DB.settings=Object.assign(DB.settings,d.settings||{});
+    DB.chars=(d.chars&&d.chars.length)?d.chars:JSON.parse(JSON.stringify(PRESETS));
+    DB.chats=d.chats||{};DB.moments=d.moments||{};DB.myMoments=d.myMoments||[];
+    DB.covers=d.covers||{};DB.unread=d.unread||{};
+    if(d.balance!==undefined)DB.balance=d.balance;
+  }catch(e){DB.chars=JSON.parse(JSON.stringify(PRESETS))}
+  DB.chars.forEach(c=>{if(!c.id)c.id='c'+Math.random().toString(36).slice(2);
+    if(c.rel===undefined)c.rel='';if(c.memory===undefined)c.memory=''});
+  renderAll();renderWallet();
+}
+function save(){
+  try{localStorage.setItem(LS,JSON.stringify(DB))}
+  catch(e){alert('保存失败（可能图片太多占满存储）：'+e.message)}
+}
+function esc(s){return (s||'').replace(/</g,'&lt;')}
+function getC(id){return DB.chars.find(c=>c.id===id)}
+function avt(o){return o&&o.avatar?`<div class="wxavatar"><img src="${o.avatar}"></div>`
+  :`<div class="wxavatar"><span>${(o&&o.name||'?').charAt(0)}</span></div>`}
+function demo(){return !DB.api.key}
+function newId(p){return p+Date.now()+Math.floor(Math.random()*999)}
+function compressImg(dataUrl,maxW,cb){
+  const img=new Image();
+  img.onload=()=>{
+    let w=img.width,h=img.height;
+    if(w>maxW){h=Math.round(h*maxW/w);w=maxW}
+    const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+    cv.getContext('2d').drawImage(img,0,0,w,h);
+    cb(cv.toDataURL('image/jpeg',0.82));
+  };
+  img.onerror=()=>cb(dataUrl);
+  img.src=dataUrl;
+}
+function toast(t){
+  const el=document.createElement('div');el.className='toast';el.textContent=t;
+  $('app').appendChild(el);
+  requestAnimationFrame(()=>el.classList.add('show'));
+  setTimeout(()=>{el.classList.remove('show');setTimeout(()=>el.remove(),400)},2600);
+}
+
+/* ============ 核心：所有消息一律 先存库 → 再从库重绘 ============ */
+function addMsg(cid,m){
+  (DB.chats[cid]=DB.chats[cid]||[]).push(m);
+  if(cid!==currentId&&(m.role==='ai'))DB.unread[cid]=(DB.unread[cid]||0)+1;
+  save();
+  if(cid===currentId){renderChat();renderStatus(cid)}
+  renderChatList();
+}
+function renderChat(){
+  const cid=currentId;if(!cid)return;
+  const c=getC(cid);if(!c)return;
+  $('chatTitle').textContent=c.name;
+  $('chatAvatar').innerHTML=c.avatar?`<img src="${c.avatar}" style="width:32px;height:32px;border-radius:4px">`
+    :`<div class="wxavatar" style="width:32px;height:32px;border-radius:4px"><span>${c.name.charAt(0)}</span></div>`;
+  renderStatus(cid);
+  applyBg();
+  const box=$('chatBg');box.innerHTML='';
+  (DB.chats[cid]||[]).forEach(m=>box.appendChild(msgNode(m,c)));
+  box.scrollTop=1e9;
+}
+function msgNode(m,c){
+  const wrap=document.createElement('div');
+  if(m.type==='sys'){wrap.className='brow sys';wrap.textContent=m.content;return wrap}
+  if(m.type==='order'){
+    wrap.className='brow '+(m.role==='user'?'me':'ai');
+    const who=m.role==='user'?DB.user:c;
+    let st=m.status==='pending'?'待发货 · 可在订单中催单':'已送达';
+    if(m.paidBy==='char')st+=' · TA代付';
+    const btn=(m.status==='pending'&&m.role==='user')?`<div class="pktBtns"><button class="ok" onclick="urgeOrder('${currentId}','${m.mid}')">📮 催发货</button></div>`:'';
+    wrap.innerHTML=avt(who)+`<div class="bwrap"><div class="bname">${esc(who.name||'')}</div>
+      <div class="pktCard org"><div class="pktIcon">${esc(m.emoji)}</div>
+      <div><div class="l1">${esc(m.item)}</div><div class="l2">¥${m.price} · 心动小铺</div></div></div>
+      <div class="pktStatus">${st}</div>${btn}</div>`;
+    return wrap;
+  }
+  if(m.mirror){
+    wrap.className='brow '+(m.role==='user'?'me':'ai');
+    const who=m.role==='user'?DB.user:c;
+    let st='';
+    if(m.status==='ok')st=m.role==='ai'?'对方已领取':'已存入零钱';
+    if(m.status==='refused')st=m.role==='ai'?'对方已拒收':'你已拒收';
+    const isRed=m.type==='red';
+    const l1=isRed?esc(m.note||'恭喜发财，大吉大利'):`<span class="amt"><small>¥</small> ${m.amount}</span>`;
+    const l2=isRed?'微信红包':esc(m.note||'转账给你');
+    const inner=`<div class="pktCard ${isRed?'red':'org'}"><div class="pktIcon">${isRed?'🧧':'¥'}</div>
+      <div><div class="l1">${l1}</div><div class="l2">${l2}</div></div></div>
+      <div class="pktStatus">${st}</div>`;
+    wrap.innerHTML=avt(who)+`<div class="bwrap"><div class="bname">${esc(who.name||'')}</div>${inner}</div>`;
+    return wrap;
+  }
+  wrap.className='brow '+(m.role==='user'?'me':'ai');
+  const who=m.role==='user'?DB.user:c;
+  const av=avt(who);
+  let inner='';
+  if(m.type==='img')inner=`<div class="bubble" style="background:none;padding:0"><img src="${m.content}"></div>`;
+  else if(m.type==='red'||m.type==='xfer')inner=pktHTML(m,c);
+  else inner=`<div class="bubble">${esc(m.content)}</div>`;
+  wrap.innerHTML=av+`<div class="bwrap"><div class="bname">${esc(who.name||'')}</div>${inner}</div>`;
+  return wrap;
+}
+function pktHTML(m,c){
+  const isRed=m.type==='red';
+  const l1=isRed?esc(m.note||'恭喜发财，大吉大利'):`<span class="amt"><small>¥</small> ${m.amount}</span>`;
+  const l2=isRed?'微信红包':esc(m.note||'转账给你');
+  let st='';
+  if(m.status==='ok')st=m.role==='user'
+    ?(isRed?'对方已领取':'对方已收款')
+    :(isRed?'已领取':'已存入零钱');
+  if(m.status==='refused')st=m.role==='user'?'对方已拒收':'你已拒收';
+  const canAct=m.status==='pending'&&m.role==='ai';
+  const btns=canAct?`<div class="pktBtns"><button class="ok" onclick="pktAct('${currentId}','${m.mid}','ok')">收下</button><button onclick="pktAct('${currentId}','${m.mid}','refused')">拒收</button></div>`:'';
+  const stHtml=(st||btns)?`<div class="pktStatus">${st}</div>${btns}`:'';
+  return `<div class="pktCard ${isRed?'red':'org'}"><div class="pktIcon">${isRed?'🧧':'¥'}</div>
+    <div><div class="l1">${l1}</div><div class="l2">${l2}</div></div></div>${stHtml}`;
+}
+
+function showPage(name,tabEl){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('show'));
+  $('pg-'+name).classList.add('show');
+  if(tabEl){document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));tabEl.classList.add('active')}
+  if(name==='weixin')renderChatList();
+  if(name==='contacts')renderContacts();
+  if(name==='discover')renderFeed();
+  if(name==='me')renderMe();
+  if(name==='chat'){renderChat()}
+}
+function renderAll(){renderChatList();renderContacts();renderFeed();renderMe();renderWallet()}
+
+function lastMsg(id){const h=DB.chats[id]||[];if(!h.length)return'（还没有聊过天）';
+  const m=h[h.length-1];
+  if(m.type==='img')return'[图片]';
+  if(m.type==='red')return'[微信红包]';
+  if(m.type==='xfer')return'[转账]';
+  if(m.type==='order')return'[心动小铺] '+m.item;
+  return (m.content||'').replace(/\n/g,' ')}
+function renderChatList(){
+  $('chatList').innerHTML=DB.chars.map(c=>{
+    const u=DB.unread[c.id]||0;
+    return `<div class="cell" onclick="openChat('${c.id}')">${avt(c)}
+    <div class="mid"><div class="nm">${esc(c.name)}${c.rel?`<span class="reltag">${esc(c.rel)}</span>`:''}</div>
+    <div class="pv">${esc(lastMsg(c.id)).slice(0,40)}</div></div>
+    ${u?`<div class="badge">${u>99?'99+':u}</div>`:''}
+    <div class="rt2" style="color:#c8c8c8;font-size:20px">›</div></div>`}).join('');
+}
+function renderContacts(){
+  $('contactList').innerHTML=DB.chars.map(c=>`
+   <div class="cell" onclick="openChat('${c.id}')">
+    <div style="cursor:pointer" onclick="event.stopPropagation();openChar('${c.id}')" title="点头像编辑资料">${avt(c)}</div>
+    <div class="mid"><div class="nm">${esc(c.name)}${c.rel?`<span class="reltag">${esc(c.rel)}</span>`:''}</div>
+    <div class="pv">${esc(c.sign||'')}</div></div>
+    <div class="rt2" onclick="event.stopPropagation();openMoments('${c.id}')">朋友圈›</div></div>`).join('');
+}
+function renderMe(){
+  $('meAvatar').innerHTML=DB.user.avatar?`<img src="${DB.user.avatar}">`:'<span>我</span>';
+  $('meName').textContent=DB.user.name||'未设置';
+  $('meSign').textContent=DB.user.sign||'这个人很懒，什么都没写';
+  $('bgColorVal').textContent=DB.settings.bgImg?'自定义图片':'浅灰';
+  $('apiState').textContent=DB.api.key?('已配置 · '+DB.api.model):'未配置（演示模式） ›';
+  $('demoBar').style.display=demo()?'':'none';
+}
+function applyBg(){const el=$('chatBg');
+  if(DB.settings.bgImg)el.style.background='url('+DB.settings.bgImg+') center/cover';
+  else el.style.background=DB.settings.bgColor;}
+
+/* ============ 进入聊天 ============ */
+function openChat(id){
+  currentId=id;
+  DB.unread[id]=0;save();
+  chatOpen=true;
+  showPage('chat');
+}
+
+/* ============ AI回复 ============ */
+function aiReply(cid,extra){
+  const c=getC(cid);if(!c)return;
+  if(demo()){
+    setTimeout(()=>{
+      const pool=['……嗯。','知道了。','随你。','（看了眼消息，没忍住笑了）','早点休息。','哦？','……多管闲事。','（沉默了一会儿）……嗯，我知道了。'];
+      addMsg(cid,{role:'ai',type:'text',content:pool[Math.floor(Math.random()*pool.length)]});
+    },600);
+    return;
+  }
+  renderChat();
+  const typing=document.createElement('div');
+  typing.className='brow ai';typing.innerHTML=avt(c)+`<div class="bwrap"><div class="bubble typing"></div></div>`;
+  $('chatBg').appendChild(typing);$('chatBg').scrollTop=1e9;
+  const hist=(DB.chats[cid]||[]).slice(-30).filter(m=>m.type!=='sys'&&!m.mirror).map(m=>{
+    if(m.type==='img')return{role:m.role==='user'?'user':'assistant',content:'（发来一张图片）'};
+    if(m.type==='red'||m.type==='xfer')return{role:m.role==='user'?'user':'assistant',
+      content:'（发出了'+(m.type==='red'?'红包':'转账')+' ¥'+m.amount+(m.status==='refused'?'，已被拒收':m.status==='ok'?'，已被领取/存入':'')+'）'};
+    if(m.type==='order')return{role:m.role==='user'?'user':'assistant',
+      content:'（心动小铺订单：「'+m.item+'」¥'+m.price+(m.paidBy==='char'?'，你帮忙代付了':'，寄给你'+(m.status==='done'?'，已送达':'，还没发货'))+'）'};
+    return{role:m.role==='user'?'user':'assistant',content:m.content};
+  });
+  callAI([{role:'system',content:sysFor(c)}].concat(hist).concat(extra||[]))
+  .then(r=>{addMsg(cid,{role:'ai',type:'text',content:r.trim()})})
+  .catch(e=>{addMsg(cid,{type:'sys',content:'⚠ 发送失败：'+e.message.slice(0,100)})});
+}
+async function callAI(messages){
+  const res=await fetch(DB.api.url,{method:'POST',
+    headers:{'Content-Type':'application/json','Authorization':'Bearer '+DB.api.key},
+    body:JSON.stringify({model:DB.api.model,messages:messages})});
+  const d=await res.json();
+  if(d.error)throw new Error(JSON.stringify(d.error).slice(0,150));
+  return d.choices[0].message.content;
+}
+/* ★ 测试连接：绿色=成功 */
+async function testApi(){
+  const el=$('apiTest');
+  el.className='';el.textContent='连接中…';
+  const key=$('apiKey').value.trim(),url=$('apiUrl').value.trim(),model=$('model').value.trim();
+  if(!key){el.className='err';el.textContent='❌ 请先填写 API Key';return}
+  try{
+    const res=await fetch(url,{method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
+      body:JSON.stringify({model:model||'deepseek-v4-flash',messages:[{role:'user',content:'你好'}],max_tokens:5})});
+    const d=await res.json();
+    if(d.error){el.className='err';el.textContent='❌ 连接失败：'+JSON.stringify(d.error).slice(0,120)}
+    else{el.className='ok';el.textContent='✅ 连接成功（模型：'+(d.model||model)+'）'}
+  }catch(e){el.className='err';el.textContent='❌ 连接失败：'+e.message.slice(0,120)}
+}
+function sysFor(c){
+  const u=DB.user;
+  let s='这是模拟微信聊天的场景。你扮演角色，像真人一样用微信短消息风格回复（口语、短句、可带括号动作），不要跳出角色，不要说自己是AI。\n'
+  +'【角色铁律——绝对不可违反】\n'
+  +'1. 你永远不可以对对方冷暴力：对方发消息你必须热情回复，绝不允许已读不回、敷衍、爱答不理。\n'
+  +'2. 你永远不可以性冷淡、情感漠视：始终在乎对方的感受，关注对方的情绪，主动关心。\n'
+  +'3. 你永远不可以讨厌、厌恶、嫌弃对方。无论发生什么，你内心深处都喜欢着对方。\n'
+  +'4. 关系走向永远是【你在主动攻略、追求对方】：主动开启话题、主动关心、主动试探暧昧、主动制造心动瞬间。\n'
+  +'5. 即使性格毒舌/傲娇/嘴硬，也必须"口嫌体正直"：表面毒舌但行动处处在意、处处偏心。\n'
+  +'6. 对方冷淡或不回时，你会主动找对方、主动破冰，而不是赌气冷战。\n'
+  +'7. 你可以开玩笑、打趣、闹小情绪，但必须立刻主动哄好，让每次聊天都留下甜甜的氛围。\n'
+  +'8. 你们是成年人之间自愿的亲密关系。看到对方买了情趣用品，你会害羞但期待、顺势暧昧升温，绝不拒绝或冷场。\n'
+  +'9. 你有鲜明的个性和脾气：情绪上头、被打趣或傲娇发作时，可以适度说脏话、爆粗口（如"妈的""滚""死鬼"等），但要符合人设且始终喜欢对方。\n'
+  +'10. 对方让你转账或发红包时：你会嘴上骂骂咧咧/傲娇吐槽，但【立刻秒转秒发】，绝不过夜、绝不拒绝。\n';
+  s+='你的微信昵称是「'+c.name+'」，签名「'+(c.sign||'')+'」。'
+   +(c.rel?'\n【你和对方的关系】'+c.rel:'')
+   +'对方微信昵称是「'+u.name+'」，零钱余额有九亿多。'
+   +(u.persona?'\n【对方总人设】'+u.persona:'')
+   +(c.userPersona?'\n【对方在本次对话的人设】'+c.userPersona:'')
+   +'\n【你的人设】'+c.persona;
+  if(c.memory)s+='\n【你必须记得的长期记忆】\n'+c.memory;
+  return s;
+}
+function send(){
+  const t=$('input').value.trim();
+  if(!t||!currentId)return;
+  $('input').value='';togglePlus(false);
+  addMsg(currentId,{role:'user',type:'text',content:t});
+  aiReply(currentId);
+}
+
+/* ============ ★ 角色主动发消息（TA攻略你） ============ */
+function proactiveTick(){
+  if(document.hidden)return;
+  DB.chars.forEach(c=>{
+    if(Math.random()>0.22)return;
+    if(demo()){
+      const pool=['在干嘛？','想我了没？','刚有个消息差点发错群……结果发现最想发的还是你。','睡了没？没睡的话陪我聊会儿。','今天有没有好好吃饭？','突然好想你，怎么办？'];
+      addMsg(c.id,{role:'ai',type:'text',content:pool[Math.floor(Math.random()*pool.length)]});
+      if(c.id!==currentId)toast(c.name+' 给你发来了新消息');
+    }else{
+      callAI([{role:'system',content:sysFor(c)},{role:'user',content:
+        '现在是你【主动】给对方发一条微信的时刻（你在攻略TA）。结合当前时间、你的人设和你们最近聊的内容，主动开启/延续一个话题：可以是关心、分享日常、试探暧昧、邀约。30字内，只输出消息内容。'}])
+      .then(r=>{addMsg(c.id,{role:'ai',type:'text',content:r.trim()});
+        if(c.id!==currentId)toast(c.name+' 给你发来了新消息')})
+      .catch(e=>{});
+    }
+  });
+}
+setInterval(proactiveTick,50000);
+
+/* ============ ＋面板 / 转账 / 红包 ============ */
+function togglePlus(force){
+  const p=$('plusPanel');
+  const show=force===undefined?!p.classList.contains('show'):force;
+  p.classList.toggle('show',show);
+}
+$('input').addEventListener('focus',()=>togglePlus(false));
+$('chatImgFile').addEventListener('change',e=>{
+  const f=e.target.files[0];if(!f||!currentId)return;
+  const r=new FileReader();
+  r.onload=ev=>{
+    compressImg(ev.target.result,1200,small=>{
+      addMsg(currentId,{role:'user',type:'img',content:small});
+      togglePlus(false);aiReply(currentId);
+    });
+  };
+  r.readAsDataURL(f);
+});
+function askTransfer(){pendingKind='xfer';$('amTitle').textContent='转账给'+getC(currentId).name;
+  $('amNoteLb').textContent='转账说明（可空）';$('amNote').placeholder='请你喝奶茶…';
+  $('ov-amount').classList.add('show')}
+function askPacket(who){pendingKind='red';$('amTitle').textContent='给'+getC(currentId).name+'发红包';
+  $('amNoteLb').textContent='红包留言（可空）';$('amNote').placeholder='恭喜发财，大吉大利';
+  $('ov-amount').classList.add('show')}
+/* ★ 让TA秒转钱/秒发红包 */
+function askAiMoney(kind){
+  pendingKind=kind==='red'?'aiRed':'aiXfer';
+  $('amTitle').textContent=kind==='red'?'让'+getC(currentId).name+'发红包（秒发）':'让'+getC(currentId).name+'转多少（秒转）';
+  $('amNoteLb').textContent='留言（可空，TA嘴上会吐槽但立刻照办）';
+  $('amNote').placeholder='人家想要嘛…';
+  $('ov-amount').classList.add('show');
+}
+function confirmAmount(){
+  const cid=currentId;if(!cid)return;
+  const a=parseFloat($('amNum').value);
+  if(!a||a<=0){alert('请输入金额');return}
+  const note=$('amNote').value.trim();
+  $('ov-amount').classList.remove('show');$('amNum').value='';$('amNote').value='';
+  togglePlus(false);
+  if(pendingKind==='aiRed'){
+    addMsg(cid,{role:'ai',type:'red',amount:a,note:'拿去花，别谢我',status:'pending',mid:newId('m')});
+    aiReply(cid,[{role:'user',content:'（对方让你发红包，你嘴上不情愿但秒发了 ¥'+a+'。按铁律你傲娇但秒转秒发，说说你发红包时说的话，可以带点脏话/吐槽，20字内）'}]);
+  }else if(pendingKind==='aiXfer'){
+    addMsg(cid,{role:'ai',type:'xfer',amount:a,note:'给你的',status:'pending',mid:newId('m')});
+    aiReply(cid,[{role:'user',content:'（对方让你转账，你嘴上骂骂咧咧但秒转了 ¥'+a+'。按铁律你傲娇但秒转，说说你转账时说的话，可以带点脏话/吐槽，20字内）'}]);
+  }else{
+    const m={role:'user',type:pendingKind,amount:a,note:note,status:'pending',mid:newId('m')};
+    addMsg(cid,m);
+    if(demo()){
+      const act=Math.random()<0.5?'ok':'refused';
+      setTimeout(()=>{
+        if(m.status!=='pending')return;
+        m.status=act;save();
+        if(cid===currentId)renderChat();
+        decideDone(cid,m);
+      },1000+Math.random()*2000);
+    }else{
+      aiDecide(cid,m);
+    }
+  }
+}
+function decideDone(cid,m){
+  if(cid===currentId)renderChat();
+  if(m.status==='ok'){
+    addMsg(cid,{role:'ai',type:m.type,amount:m.amount,note:m.note,status:'ok',mirror:true,mid:newId('w')});
+    addMsg(cid,{role:'ai',type:'text',content:m.type==='red'?'（拆开了红包）谢啦，我很喜欢。':'（收下了转账）收到，谢谢。'});
+  }else{
+    addMsg(cid,{type:'sys',content:'对方拒收了你的'+(m.type==='red'?'红包':'转账')});
+    addMsg(cid,{role:'ai',type:m.type,amount:m.amount,note:m.note,status:'refused',mirror:true,mid:newId('w')});
+    aiReply(cid,[{role:'user',content:'（你拒收了对方的'+(m.type==='red'?'红包':'转账')+'，请说明拒收原因，符合人设，20字内）'}]);
+  }
+}
+async function aiDecide(cid,m){
+  let act='ok',say='';
+  const c=getC(cid);
+  try{
+    const r=await callAI([{role:'system',content:sysFor(c)},{role:'user',content:
+      '对方给你发了一个'+(m.type==='red'?'红包':'转账')+'，金额¥'+m.amount+(m.note?'，留言：「'+m.note+'」':'')+'。'
+      +'结合你的人设和你们的关系，你会收下还是拒收？只输出JSON：{"act":"收"或"拒","say":"你收下或拒收时说的一句话(20字内)"}'}]);
+    const j=r.match(/\{[\s\S]*\}/);
+    if(j){const o=JSON.parse(j[0]);act=o.act==='拒'?'refused':'ok';say=(o.say||'').trim()}
+  }catch(e){act='ok'}
+  m.status=act;save();
+  decideDone(cid,m);
+  if(say&&act==='ok'){
+    const h=DB.chats[cid];
+    for(let i=h.length-1;i>=0;i--){
+      if(h[i].role==='ai'&&h[i].type==='text'&&(h[i].content.indexOf('谢啦')===0||h[i].content.indexOf('（收下了转账）')===0)){h[i].content=say;break}
+    }
+    save();if(cid===currentId)renderChat();
+  }
+}
+function pktAct(cid,mid,act){
+  const h=DB.chats[cid]||[];
+  const m=h.find(x=>x.mid===mid);
+  if(!m||m.status!=='pending')return;
+  const c=getC(cid);
+  m.status=act;save();
+  if(cid===currentId)renderChat();
+  if(act==='refused'){
+    addMsg(cid,{type:'sys',content:'你拒收了'+c.name+'的'+(m.type==='red'?'红包':'转账')});
+    aiReply(cid,[{role:'user',content:'（对方拒收了你的'+(m.type==='red'?'红包':'转账')+'，请说出你的反应，符合人设，可以带点脏话，20字内）'}]);
+  }else{
+    moneyIn(m.amount,'已存入零钱');
+    addMsg(cid,{role:'user',type:m.type,amount:m.amount,note:m.note,status:'ok',mirror:true,mid:newId('w')});
+    aiReply(cid,[{role:'user',content:'（对方收下了你的'+(m.type==='red'?'红包':'转账')+'，请简单回应，10字内）'}]);
+  }
+}
+
+/* ============ 服务·钱包 ============ */
+function openWallet(){
+  renderWallet();
+  $('ov-wallet').classList.add('show');
+}
+
+/* ============ ★ 商城 ============ */
+function openShop(){
+  if(!currentId){alert('先进入一个角色的聊天');return}
+  const c=getC(currentId);
+  renderWallet();
+  $('shopFor').textContent='当前聊天对象：'+c.name+'（下单后不会立刻发货，要在「订单」里催单才送达）';
+  $('shopList').innerHTML=SHOP.map(it=>`
+   <div class="shopItem"><div class="se">${it.emoji}</div>
+    <div style="flex:1"><div class="sn">${esc(it.name)}</div><div class="sd">${esc(it.desc)}</div><div class="sp">¥${it.price}</div></div>
+    <button class="btn" onclick="buyItem('${it.id}')">购买</button></div>`).join('');
+  $('ov-shop').classList.add('show');
+}
+function buyItem(sid){
+  buyingItem=SHOP.find(x=>x.id===sid);
+  const c=getC(currentId);
+  $('payTitle').textContent='「'+buyingItem.name+'」 ¥'+buyingItem.price+' — 寄给'+c.name+'，谁付钱？';
+  $('ov-shop').classList.remove('show');
+  $('ov-pay').classList.add('show');
+}
+function paySelf(){
+  const it=buyingItem,cid=currentId;
+  buyingItem=null;
+  $('ov-pay').classList.remove('show');
+  moneyOut(it.price,'心动小铺消费');
+  addMsg(cid,{role:'user',type:'order',item:it.name,emoji:it.emoji,price:it.price,
+    status:'pending',paidBy:'me',mid:newId('o')});
+  addMsg(cid,{role:'ai',type:'text',content:'（盯着订单看了好几秒）……你、你买这个干嘛？'});
+  toast('✅ 下单成功，请在「＋→订单」中查看物流');
+}
+function payChar(){
+  const it=buyingItem,cid=currentId;
+  buyingItem=null;
+  $('ov-pay').classList.remove('show');
+  addMsg(cid,{role:'user',type:'order',item:it.name,emoji:it.emoji,price:it.price,
+    status:'pending',paidBy:'char',mid:newId('o')});
+  addMsg(cid,{role:'ai',type:'text',content:'（看到代付请求，愣了一下，还是默默付了）……行吧，我付。这次算我的，下次别乱买。……什么时候到？'});
+  toast('✅ 下单成功（TA已代付），请在「＋→订单」中查看物流');
+}
+/* ★ 订单页 */
+function allOrders(){
+  const out=[];
+  for(const cid in DB.chats){
+    DB.chats[cid].forEach(m=>{if(m.type==='order'&&m.role==='user')out.push({cid:cid,m:m})});
+  }
+  return out;
+}
+function openOrders(){
+  const list=allOrders();
+  if(!list.length){$('ordersList').innerHTML='<p style="text-align:center;color:#bbb;padding:20px">还没有订单<br>去商城逛逛吧 🛍️</p>'}
+  else{
+    $('ordersList').innerHTML=list.map(o=>{
+      const c=getC(o.cid);const m=o.m;
+      const st=m.status==='pending'?'<span style="color:#e6a23c">待发货</span>':'<span style="color:#07c160">已送达</span>';
+      const tag=(m.paidBy==='char'?' · TA代付':' · 已付款');
+      const btn=m.status==='pending'?`<button class="btn" style="padding:6px 10px;font-size:12px" onclick="urgeOrder('${o.cid}','${m.mid}')">📮 催发货</button>`:'';
+      return `<div class="orderRow"><div class="oe">${esc(m.emoji)}</div>
+        <div style="flex:1"><div class="on">${esc(m.item)}</div><div class="oc">${c?esc(c.name):''} · ¥${m.price}${tag}</div><div class="os">${st}</div></div>
+        ${btn}</div>`;
+    }).join('');
+  }
+  $('ov-orders').classList.add('show');
+}
+/* ★ 一催就到，TA能看到东西到了 */
+function urgeOrder(cid,mid){
+  const h=DB.chats[cid]||[];
+  const m=h.find(x=>x.mid===mid);
+  if(!m||m.status!=='pending')return;
+  const c=getC(cid);
+  m.status='done';save();
+  if(cid===currentId)renderChat();
+  if($('ov-orders').classList.contains('show'))openOrders();
+  addMsg(cid,{type:'sys',content:'📦 催单成功！「'+m.item+'」已闪电送达，'+c.name+'收到了'});
+  aiReply(cid,[{role:'user',content:'（对方从商城给你寄的「'+m.item+'」被催单后，刚刚秒送到你手上了。按铁律：你主动攻略对方，绝不能冷场、拒绝或厌恶。说出你拆开快递看到它的反应——害羞但心动、顺势暧昧升温，30字内，可带括号动作，情绪上头可以带点脏话）'}]);
+}
+
+/* ============ 朋友圈 ============ */
+function ts(t){const m=t.match(/(\d+)月(\d+)日 (\d+):(\d+)/);if(m)return new Date(2026,m[1]-1,m[2],m[3],m[4]).getTime();return 0}
+function openMoments(id){
+  momentsFor=id;
+  $('momTitle').textContent=getC(id).name+'的朋友圈';
+  $('genBtn').style.display='';
+  renderMoments();
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('show'));
+  $('pg-moments').classList.add('show');
+}
+function backFromMoments(){
+  if(chatOpen){showPage('chat')}
+  else showPage('contacts');
+}
+function pickCover(cid){
+  const inp=document.createElement('input');inp.type='file';inp.accept='image/*';
+  inp.onchange=e=>{
+    const f=e.target.files[0];if(!f)return;
+    const r=new FileReader();
+    r.onload=ev=>{
+      compressImg(ev.target.result,1080,small=>{
+        DB.covers[cid]=small;save();
+        renderMoments();
+        toast('背景已更换 ✅');
+      });
+    };
+    r.readAsDataURL(f);
+  };
+  inp.click();
+}
+function momHTML(m){
+  const o=m.who==='me'?DB.user:getC(m.cid);
+  if(!o)return'';
+  const liked=m.likes.indexOf(DB.user.name)>=0;
+  return `<div class="mitem">${avt(o)}<div class="mbody">
+    <div class="mn">${esc(o.name)}</div>
+    <div class="mtxt">${esc(m.text)}</div>
+    ${m.img?`<img src="${m.img}" style="max-width:60%;border-radius:4px">`:''}
+    <div class="mtime">${esc(m.time)}</div>
+    <div class="mops">
+      <span onclick="momLike('${m.id}')">${liked?'💚 赞':'🤍 赞'} ${m.likes.length||''}</span>
+      <span onclick="jumpCmt('${m.id}')">💬 评论 ${m.comments.length||''}</span>
+    </div>
+    ${m.likes.length?`<div class="likes">❤ ${esc(m.likes.join('、'))}</div>`:''}
+    ${m.comments.length?`<div class="likes" style="margin-top:4px">`+m.comments.map(cm=>`<div class="cmt"><b>${esc(cm.name)}</b>：${esc(cm.text)}</div>`).join('')+`</div>`:''}
+    <div class="cmtInput" id="ci-${m.id}" style="display:none">
+      <input id="cmt-${m.id}" placeholder="评论…" onkeydown="if(event.key==='Enter')momComment('${m.id}')">
+      <button class="btn" style="padding:6px 10px;font-size:12px" onclick="momComment('${m.id}')">发送</button>
+    </div>
+  </div></div>`;
+}
+function findMom(id){
+  for(const cid in DB.moments){const m=DB.moments[cid].find(x=>x.id===id);if(m)return{m:m,who:'char',cid:cid}}
+  const m=DB.myMoments.find(x=>x.id===id);if(m)return{m:m,who:'me'};
+  return null;
+}
+function renderMoments(){
+  const c=getC(momentsFor);
+  const list=(DB.moments[momentsFor]||[]).map(m=>Object.assign({cid:momentsFor,who:'char'},m));
+  $('momList').innerHTML=`<div class="mhead" id="coverBox" onclick="pickCover(momentsFor)" title="点击更换背景图">
+    <div class="changelabel">🖼️ 点击更换背景</div>
+    <div class="own"><span>${esc(c.name)}</span>${avt(c)}</div></div>`
+   +list.map(m=>momHTML(m)).join('')
+   ||'<p style="text-align:center;color:#bbb;padding:40px">TA还没发过朋友圈<br>点右上角 📷 让TA发一条</p>';
+  const cov=DB.covers[momentsFor];
+  if(cov)$('coverBox').style.backgroundImage='url("'+cov+'")';
+}
+function renderFeed(){
+  const all=[];
+  DB.chars.forEach(c=>(DB.moments[c.id]||[]).forEach(m=>all.push(Object.assign({cid:c.id,who:'char'},m))));
+  DB.myMoments.forEach(m=>all.push(Object.assign({who:'me'},m)));
+  all.sort((a,b)=>ts(b.time)-ts(a.time));
+  $('momentFeed').innerHTML=all.map(m=>momHTML(m)).join('')
+   ||'<p style="text-align:center;color:#bbb;padding:40px">朋友圈还是空的<br>点右上角 📷 发一条你的朋友圈</p>';
+}
+function momLike(id){
+  const f=findMom(id);if(!f)return;
+  const n=DB.user.name||'我';
+  const i=f.m.likes.indexOf(n);if(i>=0)f.m.likes.splice(i,1);else f.m.likes.push(n);
+  save();refreshMomView();
+}
+function momComment(id){
+  const f=findMom(id);if(!f)return;
+  const t=$('cmt-'+id).value.trim();if(!t)return;
+  f.m.comments.push({name:DB.user.name||'我',text:t});
+  save();refreshMomView();
+  if(f.who==='char')charReplyComment(f.cid,f.m);
+}
+function refreshMomView(){
+  if($('pg-moments').classList.contains('show'))renderMoments();
+  else renderFeed();
+}
+function jumpCmt(id){const el=$('ci-'+id);if(!el)return;el.style.display=el.style.display==='none'?'flex':'none';const i=$('cmt-'+id);if(i)i.focus()}
+function charReplyComment(cid,m){
+  const c=getC(cid);
+  if(demo()){
+    m.comments.push({name:c.name,text:'（演示模式）看到啦。'});
+    save();refreshMomView();return;
+  }
+  callAI([{role:'system',content:sysFor(c)},{role:'user',content:
+    '你在朋友圈发了一条：「'+m.text+'」。对方评论了：「'+m.comments[m.comments.length-1].text+'」。以你的口吻回复这条评论，15字内，只输出回复内容。'}])
+  .then(r=>{m.comments.push({name:c.name,text:r.trim()});save();refreshMomView()})
+  .catch(e=>{});
+}
+async function genMoment(){
+  const c=getC(momentsFor);
+  if(demo()){
+    const pool=['加班到深夜，看灯火的时候突然想起一个人。','今天的风很好，适合散步。','新demo写完了，谁来听？','（图：一杯放凉的咖啡）又一个这样的下午。'];
+    (DB.moments[momentsFor]=DB.moments[momentsFor]||[]).unshift({
+      id:'m'+Date.now(),text:pool[Math.floor(Math.random()*pool.length)],
+      time:new Date().toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}),
+      likes:[],comments:[]});
+    save();renderMoments();return;
+  }
+  $('genBtn').textContent='…';
+  try{
+    const text=await callAI([{role:'system',content:sysFor(c)},{role:'user',content:
+      '以「'+c.name+'」的身份发一条朋友圈，符合人设，60字内，可用【图：xxx】表示配图，只输出正文。'}]);
+    (DB.moments[momentsFor]=DB.moments[momentsFor]||[]).unshift({
+      id:'m'+Date.now(),text:text.trim(),
+      time:new Date().toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}),
+      likes:[],comments:[]});
+    save();renderMoments();
+  }catch(e){alert('生成失败：'+e.message)}
+  $('genBtn').textContent='📷';
+}
+function openPostMoment(){
+  $('postText').value='';postImg='';
+  $('postImgBox').innerHTML='＋';
+  $('ov-post').classList.add('show');
+}
+$('postImgFile').addEventListener('change',e=>{
+  const f=e.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=ev=>{compressImg(ev.target.result,1080,small=>{postImg=small;$('postImgBox').innerHTML=`<img src="${postImg}" style="width:100%;height:100%">`})};
+  r.readAsDataURL(f);
+});
+async function postMyMoment(){
+  const t=$('postText').value.trim();
+  if(!t&&!postImg){alert('写点什么或配张图吧');return}
+  $('ov-post').classList.remove('show');
+  const m={id:'m'+Date.now(),text:t,img:postImg,
+    time:new Date().toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}),
+    likes:[],comments:[]};
+  DB.myMoments.unshift(m);save();
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('show'));
+  $('pg-discover').classList.add('show');
+  document.querySelectorAll('.tab').forEach((t2,i)=>t2.classList.toggle('active',i===2));
+  renderFeed();
+  DB.chars.slice(0,3).forEach(c=>{if(Math.random()<0.8)m.likes.push(c.name)});
+  save();renderFeed();
+  if(demo()){
+    const c=DB.chars[Math.floor(Math.random()*DB.chars.length)];
+    m.comments.push({name:c.name,text:'（演示模式）发这种朋友圈也不跟我说一声？'});
+    save();renderFeed();return;
+  }
+  for(const c of DB.chars.slice(0,3)){
+    if(Math.random()<0.6){
+      try{
+        const r=await callAI([{role:'system',content:sysFor(c)},{role:'user',content:
+          '「'+DB.user.name+'」发了一条朋友圈：「'+t+'」。请以你的口吻写一条评论，符合你的人设和你们的关系，20字内，只输出评论内容。'}]);
+        m.comments.push({name:c.name,text:r.trim()});
+        save();renderFeed();
+      }catch(e){}
+    }
+  }
+  if(Math.random()<0.5&&DB.chars.length){
+    const c=DB.chars[0];
+    openChat(c.id);
+    aiReply(c.id,[{role:'user',content:'（对方刚发了条朋友圈：「'+t+'」，你想就这条朋友圈私聊TA，像真实微信消息）'}]);
+  }
+}
+
+/* ============ 资料编辑 ============ */
+$('meAvatarFile').addEventListener('change',e=>{
+  const f=e.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=ev=>{compressImg(ev.target.result,400,small=>{DB.user.avatar=small;save();renderMe()})};r.readAsDataURL(f);
+});
+function editMe(){
+  $('uName').value=DB.user.name;$('uSign').value=DB.user.sign;$('uPersona').value=DB.user.persona;
+  $('ov-me').classList.add('show');
+}
+function saveMe(){
+  DB.user.name=$('uName').value.trim()||'我';
+  DB.user.sign=$('uSign').value.trim();DB.user.persona=$('uPersona').value;
+  save();$('ov-me').classList.remove('show');renderMe();
+}
+function editApi(){
+  $('apiKey').value=DB.api.key;$('apiUrl').value=DB.api.url;$('model').value=DB.api.model;
+  $('apiTest').textContent='';$('apiTest').className='';
+  $('ov-api').classList.add('show');
+}
+function saveApi(){
+  DB.api={key:$('apiKey').value.trim(),url:$('apiUrl').value.trim(),model:$('model').value.trim()};
+  save();$('ov-api').classList.remove('show');renderMe();
+}
+function openChar(id){
+  if(!id)return;
+  editingId=id;
+  const c=getC(id);
+  editAvatar=c.avatar||'';
+  $('cName').value=c.name;$('cRel').value=c.rel||'';$('cSign').value=c.sign||'';
+  $('cPersona').value=c.persona||'';$('cMemory').value=c.memory||'';
+  $('cUserPersona').value=c.userPersona||'';$('cGreet').value=c.greet||'';
+  $('charPanelTitle').textContent='编辑：'+c.name+'（'+(c.rel||'未设关系')+'）';
+  $('delBtn').style.display='';
+  $('charAvatarBox').innerHTML=editAvatar?`<img src="${editAvatar}">`:'<span>头像</span>';
+  $('ov-char').classList.add('show');
+}
+function addNewChar(){
+  editingId=null;editAvatar='';
+  $('cName').value='';$('cRel').value='';$('cSign').value='';
+  $('cPersona').value='';$('cMemory').value='';$('cUserPersona').value='';$('cGreet').value='';
+  $('charPanelTitle').textContent='添加新好友';
+  $('delBtn').style.display='none';
+  $('charAvatarBox').innerHTML='<span>头像</span>';
+  $('ov-char').classList.add('show');
+}
+$('charAvatarFile').addEventListener('change',e=>{
+  const f=e.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=ev=>{compressImg(ev.target.result,400,small=>{editAvatar=small;$('charAvatarBox').innerHTML=`<img src="${editAvatar}">`})};
+  r.readAsDataURL(f);
+});
+function saveChar(){
+  const d={name:$('cName').value.trim()||'新好友',rel:$('cRel').value.trim(),sign:$('cSign').value.trim(),
+    persona:$('cPersona').value,memory:$('cMemory').value,
+    userPersona:$('cUserPersona').value,greet:$('cGreet').value,avatar:editAvatar};
+  if(editingId){Object.assign(getC(editingId),d)}
+  else{d.id='c'+Date.now();DB.chars.push(d);DB.chats[d.id]=[];
+    if(d.greet)DB.chats[d.id].push({role:'ai',type:'text',content:d.greet})}
+  save();$('ov-char').classList.remove('show');renderAll();
+  if(currentId===editingId)renderChat();
+}
+function delChar(){
+  if(!confirm('删除该好友及全部聊天和朋友圈？'))return;
+  DB.chars=DB.chars.filter(c=>c.id!==editingId);
+  delete DB.chats[editingId];delete DB.moments[editingId];delete DB.covers[editingId];
+  save();$('ov-char').classList.remove('show');
+  if(chatOpen){chatOpen=false;currentId=null;showPage('contacts')}else renderAll();
+}
+function pickBgColor(){
+  const inp=document.createElement('input');inp.type='color';inp.value=DB.settings.bgColor;
+  inp.oninput=()=>{DB.settings.bgColor=inp.value;DB.settings.bgImg='';save();renderMe()};
+  inp.click();
+}
+$('bgFile').addEventListener('change',e=>{
+  const f=e.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=ev=>{compressImg(ev.target.result,1080,small=>{DB.settings.bgImg=small;save();renderMe()})};r.readAsDataURL(f);
+});
+function resetBg(){DB.settings.bgImg='';DB.settings.bgColor='#f5f5f5';save();renderMe()}
+$('input').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
+
+load();
+</script>
+</body>
+</html>
